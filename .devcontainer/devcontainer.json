@@ -1,0 +1,72 @@
+{
+  "name": "Python Dev Container",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+
+  // ─── Forwarded ports ─────────────────────────────────────────────────────────
+  "forwardPorts": [8000, 8080, 5678],
+  "portsAttributes": {
+    "8000": { "label": "App (uvicorn/flask)", "onAutoForward": "notify" },
+    "8080": { "label": "App (alternative)",   "onAutoForward": "silent" },
+    "5678": { "label": "debugpy",             "onAutoForward": "silent" }
+  },
+
+  // ─── VS Code extensions ───────────────────────────────────────────────────────
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy",
+        "charliermarsh.ruff",
+        "tamasfe.even-better-toml",
+        "redhat.vscode-yaml",
+        "ms-azuretools.vscode-docker",
+        "github.vscode-pull-request-github",
+        "eamodio.gitlens",
+        "oderwat.indent-rainbow",
+        "shardulm94.trailing-spaces"
+      ],
+      "settings": {
+        // Points to the virtualenv uv creates at .venv/
+        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+          }
+        },
+        "ruff.nativeServer": "on",
+        "ruff.lineLength": 100,
+        "ruff.lint.select": [
+          "E", "W", "F", "I", "B", "C4", "UP",
+          "ARG", "SIM", "RET", "PTH", "ERA",
+          "PL", "RUF", "N", "C90", "TRY", "PIE"
+        ],
+        "ruff.lint.ignore": ["ERA001", "TRY003", "TRY002", "ARG002", "PTH123"],
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": ["tests"],
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+
+  // ─── Default user ─────────────────────────────────────────────────────────────
+  "remoteUser": "vscode",
+
+  // ─── Post-create command ──────────────────────────────────────────────────────
+  // Creates .venv and installs all dependencies including the dev group
+  "postCreateCommand": "uv sync --group dev",
+
+  // ─── Remote environment variables ────────────────────────────────────────────
+  "remoteEnv": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUNBUFFERED": "1",
+    "UV_LINK_MODE": "copy"
+  }
+}
